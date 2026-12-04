@@ -1,0 +1,15 @@
+__pycache__
+**/__pycache__
+*.sqlite3*
+.env*
+*.pem
+*.log
+staticfiles/
+
+*.db
+*.dump
+*.ndjson
+*.key
+*.sqlite
+media/
+uploads/

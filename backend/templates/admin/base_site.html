@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ title }} | WelthIQ finance audit{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">WelthIQ finance audit</a></div>{% endblock %}
+{% block userlinks %}<a href="/profile">Manage Clerk profile</a> / <a href="/dashboard">Dashboard</a>{% endblock %}
+
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  @font-face {
+    font-family: "Google Sans Flex";
+    src: url("/fonts/google-sans-flex-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  html {
+    --font-family-primary: "Google Sans Flex", system-ui, sans-serif;
+    --font-family-monospace: var(--font-family-primary);
+    font-family: var(--font-family-primary);
+    font-variation-settings: "ROND" 100;
+  }
+</style>
+{% endblock %}

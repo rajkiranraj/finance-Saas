@@ -1,0 +1,62 @@
+.scene {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  place-items: center;
+  min-height: 31rem;
+  padding: 4rem 1.25rem;
+  overflow: hidden;
+  background: var(--footer-espresso);
+  color: #fff6ef;
+  text-align: center;
+  scroll-margin-block-start: 5rem;
+}
+
+.flare, .curtain, .backstop, .dome {
+  position: absolute;
+  pointer-events: none;
+}
+.flare, .curtain, .backstop { inset: 0; opacity: 0; }
+.flare { background: #f2480f; z-index: -4; }
+.dome {
+  z-index: -3;
+  left: 50%;
+  bottom: -45vh;
+  width: 155vw;
+  height: 145vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse closest-side, #ff8a3d, #f2480f 42%, transparent 95%);
+  opacity: 0.36;
+}
+.curtain {
+  z-index: -2;
+  height: 165vh;
+  background: linear-gradient(var(--footer-espresso) 58%, transparent);
+}
+.backstop { z-index: -1; background: var(--footer-espresso); }
+.content { width: min(100%, 68rem); }
+.headline { font-weight: 600; letter-spacing: -.035em; line-height: 1; text-wrap: balance; padding-block-end: .08em; }
+.headline span { display: block; }
+.headline span:first-child { font-size: clamp(1.5rem, 4vw, 3.6rem); margin-bottom: .32em; }
+.headline span:last-child { font-size: clamp(2.7rem, 7vw, 6.7rem); }
+.action {
+  margin-top: 1.75rem;
+  border-radius: .75rem;
+  background: #fff6ef;
+  color: #1a0e08;
+  padding-inline: 1.75rem;
+}
+.action:hover { background: #ffe1cc; color: #1a0e08; }
+.action:focus-visible { outline: 2px solid #a4350d; outline-offset: 4px; }
+
+.scene[data-pinned-finale] {
+  height: 100svh;
+  min-height: 0;
+  background: #f7f5f0;
+}
+.scene[data-pinned-finale] .dome, .scene[data-pinned-finale] .curtain { opacity: 1; }
+.scene[data-pinned-finale] .headline span { will-change: transform, opacity, filter; }
+.scene[data-pinned-finale] .headline span:first-child { color: #1a0e08; }
+.scene[data-pinned-finale] .headline span:last-child { text-shadow: 0 2px 12px #641c08b3; }
+.scene:focus-within .headline span:last-child { opacity: 1 !important; filter: none !important; }
+@media (max-height: 420px) { .scene[data-pinned-finale] { padding-block: 1rem; } }

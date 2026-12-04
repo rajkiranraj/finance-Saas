@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><body style="font:16px system-ui;color:#17243a;max-width:560px;margin:auto">
+<h1>WelthIQ</h1><h2>{{ subject }}</h2><p>{{ period }} · INR</p>
+{% if kind == "report" %}
+<p>Income ₹{{ payload.totalIncome }} · Expenses ₹{{ payload.totalExpenses }} · Net ₹{{ payload.net }}</p>
+<p>{{ payload.transactionCount }} transactions</p>
+<h3>Spending by category</h3><ul>{% for category, amount in payload.categories.items %}<li>{{ category }} — ₹{{ amount }}</li>{% empty %}<li>No expenses</li>{% endfor %}</ul>
+{% if payload.insights %}<h3>AI observations</h3><ul>{% for item in payload.insights %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+{% else %}<p>You have used at least 80% of your monthly budget. Your default account has ₹{{ payload.currentExpenses }} in expenses against a budget of ₹{{ payload.budget }}.</p>{% endif %}
+</body></html>

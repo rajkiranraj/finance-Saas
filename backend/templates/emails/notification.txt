@@ -1,0 +1,7 @@
+WelthIQ — {{ subject }}
+{{ period }} (INR)
+{% if kind == "report" %}Income ₹{{ payload.totalIncome }}. Expenses ₹{{ payload.totalExpenses }}. Net ₹{{ payload.net }}.
+{{ payload.transactionCount }} transactions.
+{% for category, amount in payload.categories.items %}{{ category }}: ₹{{ amount }}
+{% endfor %}{% for item in payload.insights %}{{ item }}
+{% endfor %}{% else %}Your default account has ₹{{ payload.currentExpenses }} in expenses against a monthly budget of ₹{{ payload.budget }}.{% endif %}

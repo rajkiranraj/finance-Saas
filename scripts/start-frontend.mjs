@@ -1,0 +1,10 @@
+import { cpSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const build = path.join(root, ".next", "standalone");
+cpSync(path.join(root, "public"), path.join(build, "public"), {recursive: true});
+cpSync(path.join(root, ".next", "static"), path.join(build, ".next", "static"), {recursive: true});
+process.env.HOSTNAME = "127.0.0.1";
+process.env.NEXT_TELEMETRY_DISABLED = "1";
+await import(pathToFileURL(path.join(build, "server.js")));
