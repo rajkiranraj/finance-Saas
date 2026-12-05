@@ -17,6 +17,8 @@ docker compose --env-file .env -f docker-compose.offline.yaml up -d --no-build -
 
 Open [WelthIQ locally](http://127.0.0.1:8080) and create an account. The data volume holds the ledger and its Clerk owner mappings. Keep the generated environment file with protected backups. To stop, run `docker compose --env-file .env -f docker-compose.offline.yaml stop`.
 
+Already hosting the frontend? Use the [backend-only deployment guide](docs/migration/DEPLOY_CLOUD.md#backend-for-a-separately-hosted-frontend) to connect it to Django and Supabase.
+
 ## Operations
 
 - [Clerk setup, profile management, existing owners and auth rollback](docs/migration/CLERK.md)

@@ -1,16 +1,20 @@
-// Native loopback deployment. Container deployments route the API directly to Django.
+// A separate frontend host can proxy browser API calls to the configured HTTPS origin.
 async function proxy(request, { params }) {
-  if (process.env.APP_MODE === "cloud") return new Response(null, { status: 404 });
+  const cloud = process.env.APP_MODE === "cloud";
+  if (cloud && process.env.DJANGO_PROXY_API !== "1") return new Response(null, { status: 404 });
+  const origin = process.env.DJANGO_INTERNAL_URL || "http://127.0.0.1:8000";
+  if (cloud && new URL(origin).protocol !== "https:") return new Response(null, { status: 503 });
   const { path } = await params;
   const staticAsset = path[0] === "admin-static";
   const segmentPattern = staticAsset ? /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/ : /^[a-zA-Z0-9-]+$/;
   if (!path.every(segment => segmentPattern.test(segment))) return new Response(null, { status: 400 });
-  const target = new URL("/api/v1/" + path.join("/") + (staticAsset ? "" : "/"), process.env.DJANGO_INTERNAL_URL || "http://127.0.0.1:8000");
+  const target = new URL("/api/v1/" + path.join("/") + (staticAsset ? "" : "/"), origin);
   target.search = new URL(request.url).search;
   const headers = new Headers();
-  for (const key of ["authorization", "content-type", "host"]) {
+  for (const key of ["authorization", "content-type", "x-razorpay-signature"]) {
     if (request.headers.has(key)) headers.set(key, request.headers.get(key));
   }
+  if (!cloud && request.headers.has("host")) headers.set("host", request.headers.get("host"));
   if (path[0] === "admin" && !headers.has("authorization") && request.method === "GET") {
     const cookie = request.cookies.get("__session");
     if (cookie?.value) headers.set("authorization", "Bearer " + cookie.value);

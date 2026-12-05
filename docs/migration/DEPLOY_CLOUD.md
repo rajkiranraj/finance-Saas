@@ -70,3 +70,33 @@ pg_restore --dbname='service=welth_empty_restore' --exit-on-error --single-trans
 ```
 
 Recreate or verify the approved ownership and role grants in the restore environment before application traffic. A listable dump alone does not prove a restore. Use the data migration runbook to reconcile it.
+
+## Backend for a separately hosted frontend
+
+On a Docker host, point your API hostname to the host and provide its TLS certificate and key at the paths above. Copy this repository to the host. Configure the backend's private root `.env` with the runtime Supabase connection and CA, a persistent Django secret, and the same Clerk instance as the deployed frontend. Set `DJANGO_ALLOWED_HOSTS=api.example.com,backend` and `DJANGO_CSRF_TRUSTED_ORIGINS=https://app.example.com`, replacing the example names with your actual origins. Include each frontend origin that may sign in. The internal hostname `backend` is used by the container readiness check.
+
+Use the database role grants above. Export the migration role connection as `MIGRATION_DATABASE_URL` in the release shell only. After approving and backing up the target database, run these commands from the checkout on the server.
+
+```sh
+docker compose -f docker-compose.backend.yaml --profile release config --quiet
+docker compose -f docker-compose.backend.yaml build backend
+docker compose -f docker-compose.backend.yaml pull gateway
+: "${MIGRATION_DATABASE_URL:?Set the release connection in the shell}"
+docker compose -f docker-compose.backend.yaml run --rm --no-deps migrate
+unset MIGRATION_DATABASE_URL
+docker compose -f docker-compose.backend.yaml up -d --no-build --wait
+curl --fail https://api.example.com/api/v1/health/ready/
+```
+
+This stack starts the Django API, one scheduler and an HTTPS gateway. On the **frontend host**, set the following server environment variables, retain the matching Clerk keys, and redeploy the frontend with this version of the API route.
+
+```dotenv
+APP_MODE=cloud
+DJANGO_INTERNAL_URL=https://api.example.com
+DJANGO_PROXY_API=1
+DJANGO_CSRF_TRUSTED_ORIGINS=https://app.example.com
+```
+
+Use just the backend origin in `DJANGO_INTERNAL_URL`. Server-rendered pages call it directly. Browser requests go through the frontend's same-origin API route, which passes the Clerk bearer token to Django. If the frontend host already routes all `/api/v1/*` traffic directly to the API gateway, keep that rewrite and omit `DJANGO_PROXY_API`. Point Razorpay webhooks directly at the API hostname.
+
+Check `/api/v1/health/ready/` on both HTTPS origins. Each should return HTTP 200 with `{"ready":true}`. Then sign in on the frontend and open the dashboard to check Clerk and ledger access. Add the frontend domain to the intended Clerk instance before sign-in.
