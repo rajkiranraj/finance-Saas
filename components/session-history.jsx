@@ -1,13 +1,7 @@
 "use client";
-import { useEffect } from "react";
 
+// Keep bfcache restores intact. A full reload on every persisted `pageshow`
+// caused visible refreshes when users returned to the app with browser history.
 export function SessionHistory() {
-  useEffect(() => {
-    function recheckSession(event) {
-      if (event.persisted) window.location.reload();
-    }
-    window.addEventListener("pageshow", recheckSession);
-    return () => window.removeEventListener("pageshow", recheckSession);
-  }, []);
   return null;
 }
