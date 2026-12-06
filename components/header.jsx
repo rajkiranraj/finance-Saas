@@ -2,8 +2,11 @@ import { ArrowUpRight, LayoutDashboard, Plus, Wallet } from "lucide-react";
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { session } from "@/lib/api/server";
+import { clerkConfigured } from "@/lib/auth/config";
+import HeaderClient from "@/components/header-client";
 
 export default async function Header() {
+  if (clerkConfigured()) return <HeaderClient />;
   const user = await session();
 
   return (
