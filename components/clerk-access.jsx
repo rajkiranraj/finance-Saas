@@ -1,6 +1,15 @@
 "use client";
 
-import { SignIn, SignUp } from "@clerk/nextjs";
+import dynamic from "next/dynamic";
+
+const SignIn = dynamic(() => import("@clerk/nextjs").then((mod) => mod.SignIn), {
+  ssr: false,
+  loading: () => <div className="auth-loading" aria-live="polite">Loading sign in…</div>,
+});
+const SignUp = dynamic(() => import("@clerk/nextjs").then((mod) => mod.SignUp), {
+  ssr: false,
+  loading: () => <div className="auth-loading" aria-live="polite">Loading sign up…</div>,
+});
 
 export function ClerkAccess({ register = false, destination = "/dashboard" }) {
   return register
