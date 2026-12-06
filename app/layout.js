@@ -63,7 +63,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {clerkConfigured() ? (
-          <ClerkProvider publishableKey={publishableKey()} appearance={{ variables: { colorPrimary: "#a4350d", colorBackground: "#fff9f2", colorText: "#1a0e08", colorInputBackground: "#fffdf9", borderRadius: "0.75rem", fontFamily: "var(--font-site)" } }}
+          <ClerkProvider publishableKey={publishableKey()} proxyUrl="/__clerk" appearance={{ variables: { colorPrimary: "#a4350d", colorBackground: "#fff9f2", colorText: "#1a0e08", colorInputBackground: "#fffdf9", borderRadius: "0.75rem", fontFamily: "var(--font-site)" } }}
             signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/">
             <ClerkSession>{content}</ClerkSession>
           </ClerkProvider>
