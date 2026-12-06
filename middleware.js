@@ -39,4 +39,9 @@ export default async function middleware(request, event) {
   return response;
 }
 
-export const config = { matcher: ["/((?!api/v1/|_next/|[^?]*\\.(?:html?|css|js|jpe?g|png|webp|gif|svg|ico|woff2?|mp4|txt|xml)).*)"] };
+export const config = {
+  matcher: [
+    "/__clerk/:path*",
+    "/((?!api/v1/|_next/|[^?]*\\.(?:html?|css|js|jpe?g|png|webp|gif|svg|ico|woff2?|mp4|txt|xml)).*)",
+  ],
+};
