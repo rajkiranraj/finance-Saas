@@ -12,7 +12,10 @@ const SignUp = dynamic(() => import("@clerk/nextjs").then((mod) => mod.SignUp), 
 });
 
 export function ClerkAccess({ register = false, destination = "/dashboard" }) {
-  return register
-    ? <SignUp routing="hash" signInUrl={"/sign-in?returnTo=" + encodeURIComponent(destination)} fallbackRedirectUrl={destination} />
-    : <SignIn routing="hash" signUpUrl={"/sign-up?returnTo=" + encodeURIComponent(destination)} fallbackRedirectUrl={destination} />;
+  return <>
+    <span data-auth-mount-marker style={{ display: "block", position: "absolute", width: 1, height: 1, overflow: "hidden" }}>auth-mount</span>
+    {register
+      ? <SignUp routing="hash" signInUrl={"/sign-in?returnTo=" + encodeURIComponent(destination)} fallbackRedirectUrl={destination} />
+      : <SignIn routing="hash" signUpUrl={"/sign-up?returnTo=" + encodeURIComponent(destination)} fallbackRedirectUrl={destination} />}
+  </>;
 }
