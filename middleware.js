@@ -16,6 +16,10 @@ const authenticate = clerkMiddleware(async (auth, request) => {
   }
 }, () => ({
   publishableKey: publishableKey(),
+  // The production *.vercel.app host uses Clerk's app-origin proxy. Keep the
+  // route explicit because providing NEXT_PUBLIC_CLERK_PROXY_URL disables the
+  // SDK's implicit auto-proxy detection.
+  frontendApiProxy: { enabled: true, path: "/__clerk" },
   authorizedParties: (process.env.DJANGO_CSRF_TRUSTED_ORIGINS || "").split(",").filter(Boolean),
   signInUrl: "/sign-in",
   signUpUrl: "/sign-up",
