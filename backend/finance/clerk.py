@@ -39,8 +39,14 @@ class IdentityConflict(APIException):
 
 
 @lru_cache(maxsize=4)
-def signing_keys(issuer):
-    return jwt.PyJWKClient(issuer + "/.well-known/jwks.json", timeout=5)
+def signing_keys(secret_key):
+    # App-origin proxy deployments may not have a reachable issuer hostname.
+    # The instance's Backend API serves its signing keys independently of DNS.
+    return jwt.PyJWKClient(
+        "https://api.clerk.com/v1/jwks",
+        headers={"Authorization": "Bearer " + secret_key},
+        timeout=5,
+    )
 
 
 def valid_subject(value):
@@ -63,7 +69,7 @@ def verified_subject(token):
             or header.get("cat") != CLERK_SESSION_CATEGORY
         ):
             raise AuthenticationFailed("Expected a Clerk session token.")
-        key = signing_keys(issuer).get_signing_key_from_jwt(token).key
+        key = signing_keys(settings.CLERK_SECRET_KEY).get_signing_key_from_jwt(token).key
         claims = jwt.decode(
             token,
             key,
