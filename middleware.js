@@ -14,16 +14,24 @@ const authenticate = clerkMiddleware(async (auth, request) => {
   if (protectedPage.test(request.nextUrl.pathname) && !(await auth()).userId) {
     return redirectToSignIn(request);
   }
-}, () => ({
-  publishableKey: publishableKey(),
-  // The production *.vercel.app host uses Clerk's app-origin proxy. Keep the
-  // route explicit because providing NEXT_PUBLIC_CLERK_PROXY_URL disables the
-  // SDK's implicit auto-proxy detection.
-  frontendApiProxy: { enabled: true, path: "/__clerk" },
-  authorizedParties: (process.env.DJANGO_CSRF_TRUSTED_ORIGINS || "").split(",").filter(Boolean),
-  signInUrl: "/sign-in",
-  signUpUrl: "/sign-up",
-}));
+}, (request) => {
+  // Clerk's `azp` claim is the browser application's origin. Do not use the
+  // Django CSRF allow-list here: it commonly contains localhost/API origins,
+  // which makes valid production sessions fail middleware authentication.
+  const configuredOrigins = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.NEXT_PUBLIC_SITE_URL,
+  ].filter(Boolean);
+  const requestOrigin = request.nextUrl.origin;
+  return {
+    publishableKey: publishableKey(),
+    // The production *.vercel.app host uses Clerk's app-origin proxy.
+    frontendApiProxy: { enabled: true, path: "/__clerk" },
+    authorizedParties: [...new Set([requestOrigin, ...configuredOrigins])],
+    signInUrl: "/sign-in",
+    signUpUrl: "/sign-up",
+  };
+});
 
 export default async function middleware(request, event) {
   // Explicitly keep keyless provisioning out of unconfigured installations.
