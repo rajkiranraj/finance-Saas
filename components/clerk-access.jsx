@@ -1,5 +1,3 @@
-"use client";
-
 import { SignIn, SignUp } from "@clerk/nextjs";
 import { clerkConfigured } from "@/lib/auth/config";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
