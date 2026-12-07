@@ -131,12 +131,14 @@ def fetch_profile(subject):
             allow_redirects=False,
         )
         if response.status_code == 404:
+            logger.warning("Clerk profile request could not find the verified session user")
             raise PermissionDenied("This Clerk account is unavailable.")
         if response.status_code != 200:
             logger.warning("Clerk profile request failed: HTTP %s", response.status_code)
             raise ClerkUnavailable()
         data = response.json()
         if data["id"] != subject or data.get("banned") or data.get("locked"):
+            logger.warning("Clerk profile is unavailable for the verified session")
             raise PermissionDenied("This Clerk account is unavailable.")
         primary = next(
             (
@@ -150,6 +152,7 @@ def fetch_profile(subject):
             not primary
             or (primary.get("verification") or {}).get("status") != "verified"
         ):
+            logger.warning("Clerk profile has no verified primary email")
             raise PermissionDenied(
                 "Verify your primary email address in your Clerk profile."
             )
@@ -203,6 +206,7 @@ def owner_for(subject):
                     user.updated_at = timezone.now()
                     user.save(update_fields=[*changed, "updated_at"])
     except IntegrityError:
+        logger.warning("Clerk finance owner could not be saved", exc_info=False)
         # An equal email on another owner is insufficient evidence to claim their ledger.
         raise IdentityConflict() from None
     cache.set(cache_key, True, timeout=60)
