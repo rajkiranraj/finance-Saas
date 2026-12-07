@@ -94,7 +94,8 @@ def verified_subject(token):
         else:
             logger.warning("Clerk signing key request failed: %s", type(upstream).__name__)
         raise ClerkUnavailable() from None
-    except (jwt.PyJWTError, ValueError, TypeError):
+    except (jwt.PyJWTError, ValueError, TypeError) as exc:
+        logger.warning("Clerk session validation failed: %s", type(exc).__name__)
         raise AuthenticationFailed("Invalid or expired Clerk session.") from None
     if (
         not valid_subject(claims["sub"])
@@ -103,6 +104,13 @@ def verified_subject(token):
         or claims["azp"] not in settings.CLERK_AUTHORIZED_PARTIES
         or claims.get("sts", "active") != "active"
     ):
+        logger.warning(
+            "Clerk session claims rejected: subject=%s session=%s origin=%s active=%s",
+            bool(valid_subject(claims["sub"])),
+            isinstance(claims["sid"], str) and claims["sid"].startswith("sess_"),
+            claims["azp"] in settings.CLERK_AUTHORIZED_PARTIES,
+            claims.get("sts", "active") == "active",
+        )
         raise AuthenticationFailed("Invalid Clerk session.")
     return claims["sub"]
 
