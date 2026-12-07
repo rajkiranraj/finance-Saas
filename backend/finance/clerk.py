@@ -1,7 +1,9 @@
 """Authenticate Clerk session tokens and map verified subjects to finance owners."""
 
 from functools import lru_cache
+import logging
 import re
+from urllib.error import HTTPError
 
 import jwt
 import requests
@@ -21,6 +23,7 @@ from rest_framework.exceptions import (
 
 from .models import User
 
+logger = logging.getLogger(__name__)
 
 # Clerk's session-token category (jwtCategories in the pinned Clerk backend SDK).
 CLERK_SESSION_CATEGORY = "cl_B7d4PD111AAA"
@@ -60,6 +63,8 @@ def verified_subject(token):
         or not settings.CLERK_AUTHORIZED_PARTIES
         or not settings.CLERK_SECRET_KEY
     ):
+        logger.warning("Clerk verification is missing required settings: issuer=%s origins=%s secret=%s",
+                       bool(issuer), bool(settings.CLERK_AUTHORIZED_PARTIES), bool(settings.CLERK_SECRET_KEY))
         raise ClerkUnavailable()
     try:
         header = jwt.get_unverified_header(token)
@@ -78,7 +83,12 @@ def verified_subject(token):
             leeway=5,
             options={"require": ["sub", "sid", "azp", "iat", "nbf", "exp"]},
         )
-    except jwt.PyJWKClientConnectionError:
+    except jwt.PyJWKClientConnectionError as exc:
+        upstream = exc.__cause__
+        if isinstance(upstream, HTTPError):
+            logger.warning("Clerk signing key request failed: HTTP %s", upstream.code)
+        else:
+            logger.warning("Clerk signing key request failed: %s", type(upstream).__name__)
         raise ClerkUnavailable() from None
     except (jwt.PyJWTError, ValueError, TypeError):
         raise AuthenticationFailed("Invalid or expired Clerk session.") from None
@@ -108,6 +118,7 @@ def fetch_profile(subject):
         if response.status_code == 404:
             raise PermissionDenied("This Clerk account is unavailable.")
         if response.status_code != 200:
+            logger.warning("Clerk profile request failed: HTTP %s", response.status_code)
             raise ClerkUnavailable()
         data = response.json()
         if data["id"] != subject or data.get("banned") or data.get("locked"):
@@ -144,7 +155,8 @@ def fetch_profile(subject):
         KeyError,
         AttributeError,
         ValidationError,
-    ):
+    ) as exc:
+        logger.warning("Clerk profile could not be loaded: %s", type(exc).__name__)
         raise ClerkUnavailable() from None
 
 
