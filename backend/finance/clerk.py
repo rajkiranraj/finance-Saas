@@ -60,6 +60,7 @@ def valid_subject(value):
 
 def verified_subject(token):
     issuer = settings.CLERK_ISSUER
+    proxy_url = settings.CLERK_JWKS_URL
     if (
         not issuer
         or not settings.CLERK_AUTHORIZED_PARTIES
@@ -76,14 +77,16 @@ def verified_subject(token):
             or header.get("cat") != CLERK_SESSION_CATEGORY
         ):
             raise AuthenticationFailed("Expected a Clerk session token.")
-        key = signing_keys(
-            settings.CLERK_SECRET_KEY, settings.CLERK_JWKS_URL
-        ).get_signing_key_from_jwt(token).key
+        key = signing_keys(settings.CLERK_SECRET_KEY, proxy_url).get_signing_key_from_jwt(token).key
+        # Clerk may issue session tokens from the explicitly configured frontend proxy.
+        issuers = [issuer]
+        if proxy_url:
+            issuers.append(proxy_url.removesuffix("/.well-known/jwks.json"))
         claims = jwt.decode(
             token,
             key,
             algorithms=["RS256"],
-            issuer=issuer,
+            issuer=issuers,
             leeway=5,
             options={"require": ["sub", "sid", "azp", "iat", "nbf", "exp"]},
         )
