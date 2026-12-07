@@ -164,6 +164,20 @@ if not CLERK_ISSUER:
             raise ImproperlyConfigured("Invalid Clerk publishable key.") from None
 CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY", "")
 CLERK_AUTHORIZED_PARTIES = tuple(CSRF_TRUSTED_ORIGINS)
+CLERK_JWKS_URL = os.getenv("CLERK_JWKS_URL", "")
+if CLERK_JWKS_URL:
+    jwks = urlsplit(CLERK_JWKS_URL)
+    if (
+        jwks.scheme != "https"
+        or not jwks.hostname
+        or jwks.username is not None
+        or jwks.password is not None
+        or jwks.query
+        or jwks.fragment
+        or f"{jwks.scheme}://{jwks.netloc}" not in CLERK_AUTHORIZED_PARTIES
+        or jwks.path != "/__clerk/.well-known/jwks.json"
+    ):
+        raise ImproperlyConfigured("CLERK_JWKS_URL must use the Clerk proxy on a trusted frontend origin.")
 if CLERK_ISSUER:
     issuer = urlsplit(CLERK_ISSUER)
     if issuer.scheme != "https" or not issuer.hostname or issuer.username or issuer.password or issuer.path or issuer.query or issuer.fragment:
